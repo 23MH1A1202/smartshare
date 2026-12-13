@@ -1,0 +1,116 @@
+/* Polish round (Dec 2026): small, scoped fixes. Nothing here changes behaviour. */
+
+/* 1. Clipboard "Disconnect": proper padding so the glass chip has room around the text */
+#clipboard-disconnect-btn {
+  padding: 0.45rem 0.85rem;
+  min-height: 2rem;
+  border-radius: 0.65rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* 2. Trusted devices: the name area is a plain row (no glass brick) and the actions get breathing room */
+.connect-trusted-btn[data-no-glass] { min-width: 0; padding-left: 0.25rem; padding-right: 0.5rem; border-radius: 0.75rem; }
+.connect-trusted-btn[data-no-glass] + div { gap: 0.5rem; padding-right: 0.25rem; }
+.connect-trusted-btn[data-no-glass] + div > button { flex: none; }
+@media (min-width: 640px) {
+  /* on desktop the CONNECT chip is the button, so the name is just a label */
+  .connect-trusted-btn[data-no-glass] { cursor: default; }
+}
+
+/* 3. Action banner (resume / update): never lets a button poke out of the box */
+.ss-action-banner {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0.75rem;
+  box-sizing: border-box;
+}
+.ss-action-banner > span { flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; }
+.ss-action-banner > button { flex: none; margin-bottom: 0.25rem; }
+
+/* 4. Learn More / Refresh: see-through frosted glass even when nobody is touching them.
+   (older theme rules force these two to background:transparent !important, so this must out-rank them) */
+html body button.glass-clear.glass-clear.glass-clear,
+html body #refresh-cloud-links.glass-clear.glass-clear {
+  background: linear-gradient(135deg, rgba(255,255,255,0.42), rgba(255,255,255,0.14)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) !important;
+  backdrop-filter: blur(14px) saturate(1.6) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+html body button.glass-clear.glass-clear.glass-clear:hover,
+html body #refresh-cloud-links.glass-clear.glass-clear:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,0.58), rgba(255,255,255,0.22)) !important;
+}
+html.dark body button.glass-clear.glass-clear.glass-clear,
+html.dark body #refresh-cloud-links.glass-clear.glass-clear {
+  background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html.dark body button.glass-clear.glass-clear.glass-clear:hover,
+html.dark body #refresh-cloud-links.glass-clear.glass-clear:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08)) !important;
+}
+
+/* 5. Images in the live clipboard always fit on screen and always sit on their own line */
+#shared-textpad { --img-maxh: min(260px, 45vh); }
+#clipboard-active-state.cb-full #shared-textpad { --img-maxh: max(160px, min(calc(var(--cb-h, 100dvh) - 260px), 62dvh)); }
+#shared-textpad img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: var(--img-maxh);
+  object-fit: contain;
+}
+/* the image card is a block (never inline with text) and only as wide as the image itself */
+#shared-textpad .group:has(> img),
+#shared-textpad .group.inline-block {
+  display: block;
+  width: fit-content;
+  min-width: 5.5rem;
+  max-width: 100%;
+  margin: 0.5rem 0;
+}
+/* Save / Remove buttons: always inside the image corner, never touching, never glass-brick */
+#shared-textpad .group > div:has(> .save-img-btn) {
+  top: 0.5rem; right: 0.5rem;
+  gap: 0.5rem;
+  max-width: calc(100% - 1rem);
+}
+.save-img-btn, .remove-img-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; padding: 0; flex: none;
+  border-radius: 0.75rem;
+}
+@media (hover: none) {
+  /* phones have no hover: keep the two buttons visible */
+  #shared-textpad .group > div:has(> .save-img-btn) { opacity: 1; }
+}
+
+/* loader box shown (on both devices) while an image is being prepared / sent: same proportions as the image */
+#shared-textpad .ss-img-loading {
+  --img-h: var(--img-maxh);
+  display: block;
+  position: relative;
+  margin: 0.5rem 0;
+  height: auto;
+  aspect-ratio: var(--ar-n, 1);
+  width: min(100%, calc(var(--img-h) * var(--ar-n, 1)));
+  min-width: 5.5rem; min-height: 5.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(113, 113, 122, 0.35);
+  background: linear-gradient(100deg, rgba(161,161,170,0.16) 30%, rgba(161,161,170,0.34) 50%, rgba(161,161,170,0.16) 70%) 0 0 / 200% 100%;
+  animation: ssImgShimmer 1.3s linear infinite;
+  user-select: none; -webkit-user-select: none;
+}
+#shared-textpad .ss-img-spin {
+  position: absolute; left: 50%; top: 50%;
+  width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem;
+  border-radius: 50%;
+  border: 3px solid rgba(113, 113, 122, 0.3);
+  border-top-color: var(--theme-accent-color, #14b8a6);
+  animation: ssImgSpin 0.8s linear infinite;
+}
+@keyframes ssImgShimmer { to { background-position: -200% 0; } }
+@keyframes ssImgSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #shared-textpad .ss-img-loading, #shared-textpad .ss-img-spin { animation-duration: 3s; } }

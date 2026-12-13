@@ -1,0 +1,111 @@
+/* Live Clipboard focus mode: when a clipboard session is connected the pad
+   grows to cover the whole screen (even the header). Only the theme button stays.
+   Everything is scoped to .cb-full / body.cb-focus, so nothing else is affected. */
+
+/* ---- the expanded clipboard ---- */
+#clipboard-active-state.cb-full:not(.hidden) {
+  position: fixed;
+  left: 0; right: 0;
+  top: var(--cb-top, 0px);
+  height: var(--cb-h, 100dvh);
+  width: auto;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  background: #f8fafc;
+  overflow: hidden;
+  /* the old pop-in animation is replaced by the expand animation */
+  animation: none !important;
+  will-change: clip-path, opacity;
+}
+.dark #clipboard-active-state.cb-full:not(.hidden) { background: #09090b; }
+#clipboard-active-state.cb-full:not(.hidden)::before {
+  /* same soft colour wash as the page background so it feels continuous */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(20,184,166,.10), transparent 55%),
+    radial-gradient(circle at 90% 90%, rgba(56,189,248,.10), transparent 50%);
+}
+#clipboard-active-state.cb-full { isolation: isolate; }
+
+/* top bar: Synced pill on the left, Sync/Disconnect on the right, leaving room for the theme button */
+#clipboard-active-state.cb-full > div:first-child {
+  margin-bottom: 14px;
+  min-height: 40px;
+  padding-right: 54px;
+  flex: none;
+}
+#clipboard-active-state.cb-full > #save-device-prompt { flex: none; }
+
+/* the pad takes every remaining pixel */
+#clipboard-active-state.cb-full #clipboard-pad-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 14px;
+  display: flex;
+}
+#clipboard-active-state.cb-full #shared-textpad {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0 !important;
+  max-height: none !important;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
+  line-height: 1.7;
+  padding: 20px 20px 72px;
+  border-radius: 22px;
+}
+#clipboard-active-state.cb-full #shared-textpad img { max-width: 100%; height: auto; }
+#clipboard-active-state.cb-full > div:last-child { flex: none; }
+@media (min-width: 768px) {
+  #clipboard-active-state.cb-full:not(.hidden) {
+    padding-left: calc(32px + env(safe-area-inset-left, 0px));
+    padding-right: calc(32px + env(safe-area-inset-right, 0px));
+  }
+  #clipboard-active-state.cb-full > div:last-child { max-width: 560px; margin: 0 auto; width: 100%; }
+}
+
+/* ---- page chrome while focused ---- */
+/* the page behind must not scroll: contain scrolling inside the overlay */
+#clipboard-active-state.cb-full { overscroll-behavior: contain; touch-action: none; }
+#clipboard-active-state.cb-full #shared-textpad { touch-action: pan-y; overscroll-behavior: contain; }
+
+/* header sits above the overlay but becomes invisible, except the theme button */
+body.cb-focus header {
+  z-index: 70;
+  pointer-events: none;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.cb-focus header > div > div:first-child,
+body.cb-focus header nav,
+body.cb-focus #mobile-menu-btn {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+body.cb-focus #mobile-menu { display: none !important; }
+body.cb-focus #theme-toggle { pointer-events: auto; }
+
+header > div > div:first-child,
+header nav,
+#mobile-menu-btn {
+  transition: opacity .28s ease, transform .35s cubic-bezier(.22,1,.36,1), visibility 0s linear 0s;
+}
+body.cb-focus header > div > div:first-child,
+body.cb-focus header nav,
+body.cb-focus #mobile-menu-btn {
+  transition: opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1), visibility 0s linear .25s;
+}
+/* theme button glides to the top-right corner */
+#theme-toggle { transition: translate .45s cubic-bezier(.22,1,.36,1), all .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  header > div > div:first-child, header nav, #mobile-menu-btn, #theme-toggle { transition: none !important; }
+}
